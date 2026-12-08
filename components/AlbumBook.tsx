@@ -4,7 +4,8 @@ import Link from "next/link";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { AlbumPage } from "@/lib/albums";
 import { asset } from "@/lib/base";
-import { Bow, Heart, Ornament } from "./Decor";
+import MagicDust from "./MagicDust";
+import { Crown, Divider, Filigree, GoldDefs, Heart } from "./Royal";
 
 type Props = {
   slug: string;
@@ -101,21 +102,23 @@ export default function AlbumBook(props: Props) {
         !portrait && page === 0 ? "is-closed-front" : ""
       } ${!portrait && page >= total - 1 ? "is-closed-back" : ""}`}
     >
+      <GoldDefs />
+      <MagicDust ambient={28} />
       <header className="album-top">
-        <Link href="/" className="album-top__back">
-          <span aria-hidden="true">←</span> Voltar à estante
+        <Link href="/" className="ghost-btn">
+          <span aria-hidden="true">←</span> <span className="ghost-btn__text">Voltar à estante</span>
         </Link>
         <div className="album-top__title">
           <strong>{title}</strong>
           {subtitle && <span>{subtitle}</span>}
         </div>
         <button
-          className="album-top__sound"
+          className="ghost-btn album-top__sound"
           onClick={() => setSound((s) => !s)}
           aria-pressed={sound}
           title={sound ? "Desligar som das páginas" : "Ligar som das páginas"}
         >
-          {sound ? "🔊" : "🔈"}
+          {sound ? "Som ♪" : "Sem som"}
         </button>
       </header>
 
@@ -128,14 +131,14 @@ export default function AlbumBook(props: Props) {
       </div>
 
       <footer className="album-controls">
-        <button className="page-btn page-btn--prev" onClick={prev} disabled={atStart} aria-label="Voltar página">
+        <button className="royal-btn page-btn page-btn--prev" onClick={prev} disabled={atStart} aria-label="Voltar página">
           <span className="page-btn__arrow" aria-hidden="true">‹</span>
           <span className="page-btn__text">Voltar</span>
         </button>
         <span className="album-controls__count" aria-live="polite">
           {label}
         </span>
-        <button className="page-btn page-btn--next" onClick={next} disabled={atEnd} aria-label="Próxima página">
+        <button className="royal-btn page-btn page-btn--next" onClick={next} disabled={atEnd} aria-label="Próxima página">
           <span className="page-btn__text">{page === 0 ? "Abrir" : "Próxima"}</span>
           <span className="page-btn__arrow" aria-hidden="true">›</span>
         </button>
@@ -150,15 +153,13 @@ const BookPages = memo(function BookPages({ slug, title, subtitle, color, coverP
   const src = (id: string) => asset(`/albums/${slug}/full/${id}.webp`);
   return (
     <>
-      <div className={`pg pg--cover cloth--${color}`} data-density="hard">
+      <div className={`pg pg--cover leather--${color}`} data-density="hard">
         <div className="cover">
-          <div className="cover__border" />
-          <div className="cover__window">
-            {coverPhoto && <img src={src(coverPhoto)} alt="" />}
-          </div>
+          <CoverFrame />
+          <Crown className="cover__crown" />
+          <div className="cover__oval">{coverPhoto && <img src={src(coverPhoto)} alt="" />}</div>
           <h1 className="cover__title">{title}</h1>
           {subtitle && <p className="cover__sub">{subtitle}</p>}
-          <Bow className="cover__bow" />
         </div>
       </div>
 
@@ -169,11 +170,11 @@ const BookPages = memo(function BookPages({ slug, title, subtitle, color, coverP
             <div className="paper">
               {p.kind === "title" && (
                 <div className="title-page">
-                  <Ornament className="title-page__orn" />
+                  <Crown className="title-page__crown" />
                   <p className="title-page__kicker">álbum de memórias</p>
                   <h2 className="title-page__title">{title}</h2>
                   {subtitle && <p className="title-page__sub">{subtitle}</p>}
-                  <Ornament className="title-page__orn" />
+                  <Divider className="title-page__orn" />
                   <p className="title-page__count">
                     {count} fotos · com amor <Heart className="inline-heart" />
                   </p>
@@ -182,7 +183,7 @@ const BookPages = memo(function BookPages({ slug, title, subtitle, color, coverP
               {p.kind === "end" && (
                 <div className="end-page">
                   <p className="end-page__script">fim</p>
-                  <Ornament className="title-page__orn" />
+                  <Divider className="title-page__orn" />
                   <p className="end-page__text">
                     Que venham muitos outros capítulos,
                     <br />
@@ -218,9 +219,10 @@ const BookPages = memo(function BookPages({ slug, title, subtitle, color, coverP
         );
       })}
 
-      <div className={`pg pg--cover pg--back cloth--${color}`} data-density="hard">
+      <div className={`pg pg--cover pg--back leather--${color}`} data-density="hard">
         <div className="cover cover--back">
-          <div className="cover__border" />
+          <CoverFrame />
+          <Crown className="cover__crown" />
           <p className="cover__mono">D</p>
           <p className="cover__back-text">feito com amor</p>
         </div>
@@ -228,6 +230,23 @@ const BookPages = memo(function BookPages({ slug, title, subtitle, color, coverP
     </>
   );
 });
+
+function CoverFrame() {
+  return (
+    <>
+      <span className="cover__corner cover__corner--tl" />
+      <span className="cover__corner cover__corner--tr" />
+      <span className="cover__corner cover__corner--bl" />
+      <span className="cover__corner cover__corner--br" />
+      <span className="cover__frame">
+        <Filigree className="fil fil--tl" />
+        <Filigree className="fil fil--tr" />
+        <Filigree className="fil fil--bl" />
+        <Filigree className="fil fil--br" />
+      </span>
+    </>
+  );
+}
 
 /** Carrega as fotos das páginas próximas (antes e depois da atual). */
 function preload(root: HTMLElement | null, current: number) {

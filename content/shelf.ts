@@ -24,7 +24,7 @@ export const shelves: ShelfBook[][] = [
       title: "Formatura do ABC da Duda",
       subtitle: "Pré 2 · Turma A",
       color: "blush",
-      coverPhoto: "052",
+      coverPhoto: "012",
       hide: ["001", "002"], // folha e árvore (testes da câmera)
     },
     { slug: "aniversarios", title: "Aniversários", color: "lilac" },

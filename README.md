@@ -8,7 +8,8 @@ Feito com Next.js (exportação estática) e publicado no GitHub Pages.
 ## Adicionar um álbum novo
 
 1. Coloque o livro na estante em `content/shelf.ts` (título, subtítulo, cor da capa).
-2. Importe as fotos (o tratamento de cor, luz e nitidez é automático):
+2. Importe as fotos. A revelação profissional é automática (`scripts/grade.mjs`):
+   balanço de branco, exposição, sombras/realces, vibração, curva S, vinheta sutil e nitidez.
 
    ```bash
    npm run album -- --src "/Volumes/SD/DCIM/100MSDCF" --slug nome-do-livro

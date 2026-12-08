@@ -13,6 +13,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import sharp from "sharp";
+import { proGrade } from "./grade.mjs";
 
 const args = Object.fromEntries(
   process.argv
@@ -33,15 +34,9 @@ if (!src || !slug) {
   process.exit(1);
 }
 
-// Tratamento automático: tira o aspecto "lavado", realça detalhes em luz baixa,
-// dá um pouco mais de vida às cores e nitidez. Use --enhance off para desligar.
+// Revelação profissional automática (scripts/grade.mjs): balanço de branco, exposição,
+// sombras/realces, vibração, curva S, vinheta sutil e nitidez. --enhance off desliga.
 const enhance = args.enhance !== "off";
-const enhancePhoto = (img) =>
-  img
-    .normalise({ lower: 0.4, upper: 99.6 })
-    .clahe({ width: 260, height: 260, maxSlope: 2 })
-    .modulate({ saturation: 1.07, brightness: 1.02 })
-    .sharpen({ sigma: 0.6, m1: 0.4, m2: 1.2 });
 
 const root = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(root, "public", "albums", slug);
@@ -63,18 +58,15 @@ const workers = Array.from({ length: Math.max(2, os.cpus().length - 2) }, async 
   while (queue.length) {
     const { f, i } = queue.shift();
     const name = String(i + 1).padStart(3, "0");
-    const input = sharp(path.join(src, f), { failOn: "none" }).rotate();
-    let pipeline = input
-      .clone()
-      .resize({ width: 1800, height: 1800, fit: "inside", withoutEnlargement: true });
-    if (enhance) pipeline = enhancePhoto(pipeline);
-    const full = await pipeline
-      .webp({ quality: 80 })
-      .toFile(path.join(outDir, "full", `${name}.webp`));
-    let thumb = input.clone().resize({ width: 520, height: 520, fit: "inside" });
-    if (enhance) thumb = enhancePhoto(thumb);
-    await thumb
-      .webp({ quality: 70 })
+    const resized = sharp(path.join(src, f), { failOn: "none" })
+      .rotate()
+      .resize({ width: 2200, height: 2200, fit: "inside", withoutEnlargement: true });
+    const graded = enhance ? await proGrade(resized) : resized;
+    const buf = await graded.png({ compressionLevel: 0 }).toBuffer();
+    const full = await sharp(buf).webp({ quality: 84, smartSubsample: true }).toFile(path.join(outDir, "full", `${name}.webp`));
+    await sharp(buf)
+      .resize({ width: 520, height: 520, fit: "inside" })
+      .webp({ quality: 74 })
       .toFile(path.join(outDir, "thumb", `${name}.webp`));
     photos[i] = { id: name, w: full.width, h: full.height, original: f };
     done++;
